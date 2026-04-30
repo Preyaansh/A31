@@ -1,0 +1,9 @@
+services:
+  a31-app:
+    build: .
+    image: a31-jenkins-webhook-demo:latest
+    container_name: a31-app
+    ports:
+      - "3031:3000"
+    environment:
+      - PORT=3000

@@ -1,0 +1,4 @@
+node_modules/
+jenkins_home/
+.env
+npm-debug.log*
