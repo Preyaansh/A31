@@ -8,9 +8,11 @@ services:
       - "50000:50000"
     volumes:
       - a31_jenkins_home:/var/jenkins_home
+      - ./init.groovy.d:/var/jenkins_home/init.groovy.d
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
       - JENKINS_OPTS=--httpPort=8080
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
 
 volumes:
   a31_jenkins_home:

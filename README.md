@@ -1,80 +1,49 @@
-# A31 - Jenkins Webhook Pipeline with ngrok
+# A31 - Jenkins Pipeline for A27/A30
 
-This assignment connects a GitHub repository to Jenkins using a webhook exposed through ngrok.
+`A27` is the real app. `A30` containerized it. `A31` connects that containerized app to Jenkins using GitHub webhooks and ngrok.
 
-## Files
+## App Location
 
-- `Jenkinsfile` - CI pipeline used by Jenkins.
-- `Dockerfile` - builds the demo Node app image.
-- `docker-compose.yml` - runs the app locally on `http://localhost:3031`.
-- `jenkins/docker-compose.yml` - starts Jenkins in Docker Desktop.
+The app source is inside this repository so Jenkins can clone and build it:
 
-## Start Jenkins
+- `backend/` - A27 Express/Mongo backend
+- `frontend/` - A27 React frontend
+- `docker-compose.yml` - A30-style container setup for Mongo, backend, and frontend
+- `Jenkinsfile` - CI pipeline Jenkins runs after GitHub webhook events
+
+## Links
+
+- GitHub repo: `https://github.com/Preyaansh/A31`
+- Jenkins dashboard: `http://localhost:8081`
+- Jenkins A31 job: `http://localhost:8081/job/A31`
+- A27 frontend through A31: `http://localhost:3031`
+- A27 backend through A31: `http://localhost:5031`
+- ngrok Jenkins URL: `https://uneffectible-sinistrorsely-florentina.ngrok-free.dev`
+- GitHub webhook URL: `https://uneffectible-sinistrorsely-florentina.ngrok-free.dev/github-webhook/`
+- ngrok inspector: `http://localhost:4050`
+
+Jenkins login is disabled for this local lab instance.
+
+## Run Locally
 
 ```bash
-cd A31/jenkins
 docker compose up -d --build
 ```
 
-Open Jenkins:
+Open:
 
-```text
-http://localhost:8081
-```
+- `http://localhost:3031` for the frontend
+- `http://localhost:5031` for the backend
 
-Get the first admin password:
+## Jenkins
 
-```bash
-docker exec a31-jenkins cat /var/jenkins_home/secrets/initialAdminPassword
-```
+The Jenkins container is configured in `jenkins/docker-compose.yml`.
 
-Install suggested plugins, then create a Pipeline job named `A31`.
-
-This Jenkins container uses a local image with the Docker CLI installed so the
-provided `Jenkinsfile` can build and smoke-test the app image.
-
-## ngrok
-
-Run ngrok for Jenkins:
+Start it with:
 
 ```bash
-ngrok http 8081
+cd jenkins
+docker compose up -d
 ```
 
-Copy the public `https://...ngrok-free.app` URL.
-
-Current local tunnel:
-
-```text
-https://uneffectible-sinistrorsely-florentina.ngrok-free.dev
-```
-
-## GitHub Webhook
-
-In GitHub, open:
-
-```text
-Settings -> Webhooks -> Add webhook
-```
-
-Use:
-
-```text
-Payload URL: https://YOUR-NGROK-URL/github-webhook/
-Content type: application/json
-Events: Just the push event
-Active: enabled
-```
-
-## Jenkins Job Setup
-
-Create a Pipeline job:
-
-1. Definition: `Pipeline script from SCM`
-2. SCM: `Git`
-3. Repository URL: `https://github.com/Preyaansh/A31.git`
-4. Branch: `*/main`
-5. Script Path: `Jenkinsfile`
-6. Build trigger: `GitHub hook trigger for GITScm polling`
-
-After saving, push any change to GitHub. GitHub sends a webhook to ngrok, ngrok forwards it to Jenkins, and Jenkins runs the pipeline.
+The Jenkins job uses `Jenkinsfile` from this repo and is triggered by GitHub push webhooks.

@@ -1,11 +1,6 @@
 pipeline {
   agent any
 
-  environment {
-    IMAGE_NAME = 'a31-jenkins-webhook-demo'
-    APP_PORT = '3131'
-  }
-
   stages {
     stage('Checkout') {
       steps {
@@ -13,20 +8,24 @@ pipeline {
       }
     }
 
-    stage('Build Docker Image') {
+    stage('Build A27 Containers') {
       steps {
-        sh 'docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest .'
+        sh 'docker compose build'
+      }
+    }
+
+    stage('Run A27 Stack') {
+      steps {
+        sh 'docker compose up -d'
       }
     }
 
     stage('Smoke Test') {
       steps {
         sh '''
-          docker rm -f a31-smoke-test || true
-          docker run -d --name a31-smoke-test -p ${APP_PORT}:3000 ${IMAGE_NAME}:latest
-          sleep 3
-          curl -f http://localhost:${APP_PORT}/health
-          docker rm -f a31-smoke-test
+          sleep 10
+          curl -f http://localhost:5031/
+          curl -f http://localhost:3031/
         '''
       }
     }
@@ -34,7 +33,7 @@ pipeline {
 
   post {
     always {
-      sh 'docker rm -f a31-smoke-test || true'
+      sh 'docker compose ps'
     }
   }
 }

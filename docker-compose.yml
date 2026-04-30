@@ -1,9 +1,37 @@
 services:
-  a31-app:
-    build: .
-    image: a31-jenkins-webhook-demo:latest
-    container_name: a31-app
+  mongo:
+    image: mongo:6.0
+    container_name: a31-mongo
+    ports:
+      - "27019:27017"
+    volumes:
+      - a31_mongo_data:/data/db
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: a31-backend:latest
+    container_name: a31-backend
+    ports:
+      - "5031:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/A27
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: a31-frontend:latest
+    container_name: a31-frontend
     ports:
       - "3031:3000"
     environment:
-      - PORT=3000
+      - HOST=0.0.0.0
+    depends_on:
+      - backend
+
+volumes:
+  a31_mongo_data:
