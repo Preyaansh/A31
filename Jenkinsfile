@@ -24,8 +24,8 @@ pipeline {
       steps {
         sh '''
           sleep 10
-          curl -f http://localhost:5031/
-          curl -f http://localhost:3031/
+          docker exec a31-backend wget -qO- http://localhost:5000/students
+          docker exec a31-frontend wget -qO- http://localhost:3000/
         '''
       }
     }
